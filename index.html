@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sports Club - Interactive Demo</title>
+  <style>
+    :root{
+      --accent:#0b7b6f;
+      --accent-2:#0f9d86;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --bg:#f3faf8;
+      --radius:14px;
+      --max-width:1100px;
+      --container-gap:24px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#f7fffb 0%, #f3faf8 100%);
+      color:#0b2f2a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      gap:var(--container-gap);
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      align-items:start;
+    }
+
+    /* Header & nav */
+    header{
+      grid-column:1/3;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:8px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;
+      box-shadow:0 8px 20px rgba(11,123,111,.12);
+    }
+    nav{display:flex;gap:16px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px;border-radius:8px}
+    nav a:hover{background:rgba(11,123,111,.06);color:var(--accent)}
+    .cta{background:var(--accent);color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none}
+
+    /* Responsive hamburger */
+    .hamburger{display:none;background:none;border:0;font-size:20px;padding:6px}
+    .mobile-nav{display:none}
+
+    /* Left column (main) */
+    .main{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 24px rgba(15,157,134,.06);
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1fr 260px;
+      gap:18px;
+      align-items:center;
+    }
+
+    /* Carousel */
+    .carousel{
+      position:relative;
+      overflow:hidden;
+      border-radius:12px;
+      min-height:200px;
+      background:#f0f7f6;
+    }
+    .slides{
+      display:flex;
+      transition:transform .45s cubic-bezier(.22,.9,.32,1);
+      will-change:transform;
+    }
+    .slide{
+      min-width:100%;
+      padding:18px;
+      display:flex;
+      gap:14px;
+    }
+    .slide img{
+      width:45%;
+      border-radius:10px;
+      object-fit:cover;
+      box-shadow:0 6px 18px rgba(11,123,111,.08);
+    }
+    .slide .caption{
+      width:55%;
+    }
+    .carousel-btn{
+      position:absolute;top:50%;
+      transform:translateY(-50%);
+      background:rgba(255,255,255,.9);
+      border:0;padding:8px;border-radius:999px;cursor:pointer;
+      box-shadow:0 6px 18px rgba(11,123,111,.08);
+    }
+    .prev{left:12px}
+    .next{right:12px}
+
+    /* Right column (sidebar) */
+    .sidebar{
+      position:sticky;top:24px;
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 8px 20px rgba(11,123,111,.04);
+    }
+    .events-list{display:flex;flex-direction:column;gap:8px}
+    .event{
+      display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;
+      background:linear-gradient(180deg,#fff,#fbfffe);
+      border:1px solid rgba(11,123,111,.04);
+    }
+
+    /* Quiz area */
+    .quiz qtitle{font-weight:700}
+    .quiz .question{margin-bottom:8px}
+    .options{display:flex;flex-direction:column;gap:8px}
+    .opt{
+      padding:10px;border-radius:10px;border:1px solid #e6eef0;background:#fff;cursor:pointer;
+    }
+    .opt.selected{border-color:var(--accent);box-shadow:0 6px 18px rgba(11,123,111,.06)}
+    .result{padding:12px;border-radius:10px;background:linear-gradient(180deg,#f7fffb,#fff);border:1px solid rgba(11,123,111,.04)}
+
+    /* Membership form */
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],input[type=email],select,textarea{
+      width:100%;padding:10px;border-radius:10px;border:1px solid #e6eef0;background:#fff;
+    }
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Footer area across columns */
+    footer{grid-column:1/3;margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* media queries */
+    @media (max-width:980px){
+      .wrap{grid-template-columns:1fr; padding:12px}
+      .hero{grid-template-columns:1fr}
+      .sidebar{position:relative;top:auto}
+      nav{display:none}
+      .hamburger{display:block}
+      .mobile-nav{display:flex;flex-direction:column;gap:8px}
+    }
+    @media (max-width:520px){
+      .slide img{display:none}
+      .brand .logo{width:44px;height:44px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">SC</div>
+        <div>
+          <div style="font-weight:700;font-size:18px">Apex Sports Club</div>
+          <div style="font-size:13px;color:var(--muted)">Play. Train. Grow.</div>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#events">Events</a>
+        <a href="#join">Join</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#contact" class="cta">Become Member</a>
+      </nav>
+
+      <button class="hamburger" aria-expanded="false" aria-controls="mobileNav">☰</button>
+    </header>
+
+    <!-- mobile nav (hidden on desktop) -->
+    <div id="mobileNav" class="mobile-nav" style="grid-column:1/3;display:none;">
+      <a href="#home">Home</a>
+      <a href="#events">Events</a>
+      <a href="#join">Join</a>
+      <a href="#quiz">Quiz</a>
+    </div>
+
+    <!-- Main left column -->
+    <main class="main" id="home" aria-labelledby="main-heading">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h1 id="main-heading" style="margin:0">Welcome to Apex Sports Club</h1>
+        <div class="muted">Interactive demo • Responsive • JS powered</div>
+      </div>
+
+      <section class="hero">
+        <div>
+          <div class="carousel" aria-roledescription="carousel" aria-label="Sports highlights">
+            <div class="slides" id="slides">
+              <div class="slide" data-index="0">
+                <img src="https://images.unsplash.com/photo-1521412644187-c49fa049e84d?q=80&w=1200&auto=format&fit=crop" alt="Football action">
+                <div class="caption">
+                  <h3>Weekly Football Training</h3>
+                  <p class="muted">Improve ball control, tactics and fitness. Open for all ages.</p>
+                  <p style="margin-top:10px"><strong>Next session:</strong> Saturday 7:00 AM</p>
+                </div>
+              </div>
+
+              <div class="slide" data-index="1">
+                <img src="https://images.unsplash.com/photo-1505842465776-3d9b29f2f8b9?q=80&w=1200&auto=format&fit=crop" alt="Basketball">
+                <div class="caption">
+                  <h3>Basketball Clinics</h3>
+                  <p class="muted">Small-group coaching focusing on shooting & teamwork.</p>
+                  <p style="margin-top:10px"><strong>Coach:</strong> Priya Singh</p>
+                </div>
+              </div>
+
+              <div class="slide" data-index="2">
+                <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1200&auto=format&fit=crop" alt="Running">
+                <div class="caption">
+                  <h3>Running Club</h3>
+                  <p class="muted">Weekend long-runs with pacing groups. All fitness levels welcome.</p>
+                  <p style="margin-top:10px"><strong>Meeting point:</strong> Club gate</p>
+                </div>
+              </div>
+            </div>
+
+            <button class="carousel-btn prev" id="prevBtn" aria-label="Previous slide">◀</button>
+            <button class="carousel-btn next" id="nextBtn" aria-label="Next slide">▶</button>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:12px;align-items:center;">
+            <div class="card" style="flex:1">
+              <h3 style="margin-top:0">About the Club</h3>
+              <p class="muted">Apex Sports Club offers coaching, leagues and community events across multiple sports. We focus on development, fitness and sportsmanship.</p>
+            </div>
+            <div class="card" style="width:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+              <strong style="color:var(--accent)">Open</strong>
+              <div class="muted" style="font-size:13px">Mon - Sun</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right small panel with quick actions -->
+        <aside style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <h4 style="margin:0 0 8px 0">Quick Links</h4>
+            <a href="#join" style="text-decoration:none;color:var(--accent)">Join a Program</a><br>
+            <a href="#events" style="text-decoration:none;color:var(--accent)">Upcoming Events</a>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 8px 0">Contact</h4>
+            <div class="muted">Phone: +91-12345-67890</div>
+            <div class="muted">Email: info@apexsports.example</div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Quiz -->
+      <section id="quiz" style="margin-top:18px">
+        <div class="card quiz" aria-labelledby="quiz-title">
+          <h3 id="quiz-title">Which sport suits you best? (Quiz)</h3>
+          <div id="quizArea">
+            <!-- Questions rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Membership Form -->
+      <section id="join" style="margin-top:18px">
+        <div class="card" aria-labelledby="join-title">
+          <h3 id="join-title">Become a Member</h3>
+          <p class="muted">Fill this short form and we'll contact you within 48 hours.</p>
+          <form id="memberForm" novalidate>
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" placeholder="Your full name" required>
+
+            <label for="email" style="margin-top:8px">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+
+            <label for="sport" style="margin-top:8px">Interested sport</label>
+            <select id="sport" name="sport" required>
+              <option value="">Choose...</option>
+              <option>Football</option>
+              <option>Basketball</option>
+              <option>Running</option>
+              <option>Badminton</option>
+            </select>
+
+            <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+              <button type="submit" class="cta" style="border:none">Submit</button>
+              <div id="formMsg" class="muted" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sidebar/right column -->
+    <aside class="sidebar" id="events">
+      <div class="card">
+        <h4 style="margin:0 0 8px 0">Upcoming Events</h4>
+        <div id="eventsList" class="events-list">
+          <div class="muted">Loading events…</div>
+        </div>
+        <div style="margin-top:8px" class="muted" id="eventsNote">Data from TheSportsDB (public demo key).</div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 8px 0">Club Hours</h4>
+        <div class="muted">Morning: 6:00 — 10:00</div>
+        <div class="muted">Evening: 16:00 — 20:00</div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 8px 0">Newsletter</h4>
+        <form id="newsForm">
+          <label for="newsEmail">Email</label>
+          <input id="newsEmail" type="email" placeholder="you@example.com" required>
+          <button type="submit" class="cta" style="margin-top:8px;border:none">Subscribe</button>
+          <div id="newsMsg" class="muted" style="margin-top:8px"></div>
+        </form>
+      </div>
+    </aside>
+
+    <footer>
+      © <span id="year"></span> Apex Sports Club • Built with HTML, CSS & Vanilla JS
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // ---------- Hamburger mobile nav ----------
+    const hamburger = document.querySelector('.hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      const open = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', !open);
+      mobileNav.style.display = (mobileNav.style.display === 'flex') ? 'none' : 'flex';
+    });
+
+    // ---------- Carousel ----------
+    const slidesEl = document.getElementById('slides');
+    const slides = $$('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    function showSlide(idx){
+      if(idx < 0) idx = slides.length - 1;
+      if(idx >= slides.length) idx = 0;
+      current = idx;
+      slidesEl.style.transform = `translateX(-${idx * 100}%)`;
+    }
+
+    prevBtn.addEventListener('click', () => showSlide(current - 1));
+    nextBtn.addEventListener('click', () => showSlide(current + 1));
+
+    // Swipe support
+    slidesEl.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].clientX);
+    slidesEl.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].clientX;
+      if (touchEndX + 40 < touchStartX) showSlide(current + 1);
+      else if (touchEndX - 40 > touchStartX) showSlide(current - 1);
+    });
+
+    // Auto-advance
+    let auto = setInterval(()=> showSlide(current + 1), 5000);
+    // Pause on hover
+    slidesEl.addEventListener('mouseenter', () => clearInterval(auto));
+    slidesEl.addEventListener('mouseleave', () => auto = setInterval(()=> showSlide(current + 1), 5000));
+
+    // ---------- Quiz ----------
+    const quizData = [
+      {q:"Which setting do you prefer?", opts:["Team sport, fast & physical","Individual, steady endurance","Court-based, jumping & shooting","Quick reflexes, fast rallies"], scoreMap:[["Football"],["Running"],["Basketball"],["Badminton"]]},
+      {q:"Pick a weekend activity", opts:["Tactical scrimmage","Long trail run","Pick-up game","Singles matches"], scoreMap:[["Football"],["Running"],["Basketball"],["Badminton"]]},
+      {q:"Choose a training focus", opts:["Ball skills","Cardio & stamina","Shooting & footwork","Agility & wrist control"], scoreMap:[["Football"],["Running"],["Basketball"],["Badminton"]]}
+    ];
+
+    const quizArea = document.getElementById('quizArea');
+
+    function renderQuiz(){
+      let html = '';
+      quizData.forEach((item, qi) => {
+        html += `<div class="question-block" data-q="${qi}">
+          <div class="question"><strong>Q${qi+1}.</strong> ${item.q}</div>
+          <div class="options" id="opts-${qi}">`;
+        item.opts.forEach((o, oi) => {
+          html += `<div class="opt" data-qi="${qi}" data-oi="${oi}" tabindex="0">${o}</div>`;
+        });
+        html += `</div></div>`;
+      });
+      html += `<div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button id="submitQuiz" class="cta" style="border:none">Submit</button><div id="quizMsg" class="muted"></div></div><div id="quizResult" style="margin-top:12px"></div>`;
+      quizArea.innerHTML = html;
+
+      // option click handling
+      $$('.opt').forEach(el=>{
+        el.addEventListener('click', ()=> selectOpt(el));
+        el.addEventListener('keydown', (e)=> { if(e.key==='Enter') selectOpt(el); });
+      });
+
+      function selectOpt(el){
+        const qi = el.getAttribute('data-qi');
+        const container = document.getElementById(`opts-${qi}`);
+        container.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        el.classList.add('selected');
+      }
+
+      document.getElementById('submitQuiz').addEventListener('click', computeQuiz);
+    }
+
+    function computeQuiz(){
+      const selected = quizData.map((_, qi) => {
+        const opt = document.querySelector(`#opts-${qi} .opt.selected`);
+        return opt ? parseInt(opt.getAttribute('data-oi')) : null;
+      });
+
+      if(selected.includes(null)){
+        $('#quizMsg').textContent = "Please answer all questions.";
+        return;
+      }
+      $('#quizMsg').textContent = "";
+
+      // simple tally for sports
+      const tally = {};
+      selected.forEach((choice, i)=>{
+        const candidates = quizData[i].scoreMap[choice];
+        candidates.forEach(sp => tally[sp] = (tally[sp]||0)+1);
+      });
+
+      // pick winner
+      const winner = Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];
+      const recommendations = {
+        "Football":"You enjoy teamwork, ball skills and a fast-paced game. Try our football training sessions and join the weekend scrimmages.",
+        "Running":"Endurance and solo rhythm suit you. Check our running groups and coached long-run programs.",
+        "Basketball":"Great for explosive athleticism and teamwork. Attend drills focusing on shooting & footwork.",
+        "Badminton":"Fast reaction and precision — badminton sessions and coach-led drills will be perfect."
+      };
+
+      document.getElementById('quizResult').innerHTML = `<div class="result"><strong>Recommended:</strong> ${winner}<p class="muted" style="margin-top:6px">${recommendations[winner]}</p></div>`;
+    }
+
+    // ---------- Member form validation ----------
+    const memberForm = document.getElementById('memberForm');
+    memberForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = memberForm.name.value.trim();
+      const email = memberForm.email.value.trim();
+      const sport = memberForm.sport.value;
+      const formMsg = document.getElementById('formMsg');
+      if(!name || !email || !sport){
+        formMsg.textContent = "Please fill all fields.";
+        return;
+      }
+      // very simple email check
+      if(!/\S+@\S+\.\S+/.test(email)){
+        formMsg.textContent = "Please enter a valid email.";
+        return;
+      }
+      formMsg.textContent = "Thanks! We'll reach out soon.";
+      memberForm.reset();
+    });
+
+    // ---------- Newsletter ----------
+    document.getElementById('newsForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const email = document.getElementById('newsEmail').value.trim();
+      const msg = document.getElementById('newsMsg');
+      if(!/\S+@\S+\.\S+/.test(email)){ msg.textContent = "Enter a valid email."; return; }
+      msg.textContent = "Subscribed! Check your inbox.";
+      e.target.reset();
+    });
+
+    // ---------- Events: Fetch from TheSportsDB ----------
+    // TheSportsDB public test key '1' works for many endpoints.
+    // Change leagueId to a league relevant to your club (e.g., 4328 = English Premier League).
+    const eventsList = document.getElementById('eventsList');
+    const leagueId = 4328; // change as needed
+    const eventsUrl = `https://www.thesportsdb.com/api/v1/json/1/eventsnextleague.php?id=${leagueId}`;
+
+    async function fetchEvents(){
+      try{
+        const res = await fetch(eventsUrl);
+        if(!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        const events = data.events || [];
+        if(events.length === 0){
+          eventsList.innerHTML = '<div class="muted">No events found.</div>';
+          return;
+        }
+        eventsList.innerHTML = '';
+        events.slice(0,6).forEach(ev=>{
+          const date = ev.dateEvent || ev.strTimestamp || 'TBA';
+          const name = `${ev.strEvent || ev.strHomeTeam + ' vs ' + ev.strAwayTeam}`;
+          const el = document.createElement('div');
+          el.className = 'event';
+          el.innerHTML = `<div><strong style="font-size:14px">${name}</strong><div class="muted" style="font-size:13px">${ev.strVenue || ''}</div></div><div style="text-align:right"><div class="muted" style="font-size:13px">${date}</div></div>`;
+          eventsList.appendChild(el);
+        });
+      }catch(err){
+        eventsList.innerHTML = '<div class="muted">Unable to load events. You may be offline or the API blocked CORS.</div>';
+        console.warn('Events fetch error:', err);
+      }
+    }
+
+    // ---------- Small finishing touches ----------
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderQuiz();
+    showSlide(0);
+    // attempt to fetch events (CORS may block if remote API doesn't allow)
+    fetchEvents();
+
+    // Accessibility: allow arrow keys to control carousel
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowLeft') showSlide(current - 1);
+      if(e.key === 'ArrowRight') showSlide(current + 1);
+    });
+  </script>
+</body>
+</html>
